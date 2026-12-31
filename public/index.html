@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8"/>
+    <title>文档协作平台</title>
+    <link rel="stylesheet" href="/styles.css"/>
+</head>
+<body>
+<div class="app" id="app">
+    <!-- 左栏：文档目录（可拖拽调宽、可隐藏） -->
+    <div class="panel panel-left" id="panel-left">
+        <div class="panel-header">
+            <span>文档</span>
+            <button type="button" class="panel-hide-btn" id="hide-left-btn" title="隐藏目录">«</button>
+        </div>
+        <div class="user-bar">
+            <div class="user-chip">
+                <span class="avatar" id="current-avatar"></span>
+                <span class="user-name" id="current-user-name"></span>
+            </div>
+            <button class="switch-user-btn" id="switch-user-btn">切换用户</button>
+        </div>
+        <div class="panel-body">
+            <div class="dir-actions">
+                <button class="new-doc-btn" id="new-doc-btn">+ 新建文档</button>
+                <button class="new-doc-btn" id="new-folder-btn">+ 新建文件夹</button>
+            </div>
+            <div class="vis-row">
+                <label for="dir-visibility">新建到</label>
+                <select id="dir-visibility" title="顶部新建时的目标顶层目录">
+                    <option value="public">公共目录</option>
+                    <option value="private">我的私有目录</option>
+                </select>
+            </div>
+            <ul class="doc-list" id="doc-list"></ul>
+        </div>
+    </div>
+
+    <div class="resizer" id="resizer-left" title="拖动调整目录宽度"></div>
+
+    <!-- 中栏：编辑器 -->
+    <div class="panel panel-center" id="panel-center">
+        <div class="layout-bar">
+            <button type="button" class="layout-toggle" id="toggle-left" title="显示/隐藏文档目录">☰ 目录</button>
+            <span class="layout-spacer"><div class="editor-tabs" id="editor-tabs"></div></span>
+            <button type="button" class="layout-toggle" id="toggle-right" title="显示/隐藏 AI 辅助">AI ☰</button>
+        </div>
+
+        <div class="status-bar" id="status-bar">
+            <span id="save-status">已保存</span>
+            <div class="online-users" id="online-users">
+                <span id="online-list">在线用户：无</span>
+                <span class="legend"><span class="swatch"></span>不同颜色 = 不同用户的修改</span>
+            </div>
+            <div class="save-actions">
+                <button id="undo-changes-btn" type="button" title="撤销当前文档所有未保存的修改，恢复到最近已保存的版本"
+                        disabled>撤销未保存修改
+                </button>
+                <button id="save-btn" type="button" disabled>保存</button>
+            </div>
+        </div>
+
+        <div class="format-toolbar" id="format-toolbar">
+            <div class="format-group" title="段落样式">
+                <select id="fmt-block" title="段落类型">
+                    <option value="paragraph">正文段落</option>
+                    <option value="h1">标题 1</option>
+                    <option value="h2">标题 2</option>
+                    <option value="h3">标题 3</option>
+                    <option value="blockquote">引用</option>
+                </select>
+                <select id="fmt-line-height" title="行距">
+                    <option value="">默认行距</option>
+                    <option value="1.2">1.2 倍</option>
+                    <option value="1.5">1.5 倍</option>
+                    <option value="1.75">1.75 倍</option>
+                    <option value="2">2.0 倍</option>
+                </select>
+            </div>
+            <div class="format-group" title="对齐方式">
+                <button type="button" class="fmt-btn" data-align="left" title="左对齐">左</button>
+                <button type="button" class="fmt-btn" data-align="center" title="居中对齐">中</button>
+                <button type="button" class="fmt-btn" data-align="right" title="右对齐">右</button>
+                <button type="button" class="fmt-btn" data-align="justify" title="两端对齐">两端</button>
+            </div>
+            <div class="format-group" title="列表与编号">
+                <button type="button" class="fmt-btn" data-cmd="bulletList" title="无序列表">无序</button>
+                <button type="button" class="fmt-btn" data-cmd="orderedList" title="有序编号">编号</button>
+                <button type="button" class="fmt-btn" data-cmd="outdent" title="减少段落缩进">减缩进</button>
+                <button type="button" class="fmt-btn" data-cmd="indent" title="增加段落缩进">加缩进</button>
+            </div>
+            <div class="format-group">
+                <button type="button" class="fmt-btn" data-cmd="bold" title="加粗"><b>B</b></button>
+                <button type="button" class="fmt-btn" data-cmd="italic" title="斜体"><i>I</i></button>
+                <button type="button" class="fmt-btn" data-cmd="underline" title="下划线"><u>U</u></button>
+                <button type="button" class="fmt-btn" data-cmd="strike" title="删除线"><s>S</s></button>
+            </div>
+            <div class="format-group">
+                <select id="fmt-font" title="字体">
+                    <option value="">默认字体</option>
+                    <option value="Microsoft YaHei,微软雅黑">微软雅黑</option>
+                    <option value="SimSun,宋体">宋体</option>
+                    <option value="SimHei,黑体">黑体</option>
+                    <option value="KaiTi,楷体">楷体</option>
+                    <option value="FangSong,仿宋">仿宋</option>
+                    <option value="Arial">Arial</option>
+                    <option value="Georgia">Georgia</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Courier New">Courier New</option>
+                </select>
+                <select id="fmt-size" title="字号">
+                    <option value="">默认字号</option>
+                    <option value="12px">12px</option>
+                    <option value="14px">14px</option>
+                    <option value="16px">16px</option>
+                    <option value="18px">18px</option>
+                    <option value="20px">20px</option>
+                    <option value="24px">24px</option>
+                    <option value="28px">28px</option>
+                    <option value="36px">36px</option>
+                </select>
+            </div>
+            <div class="format-group">
+                <label class="fmt-color-label" title="文字颜色">文字<input type="color" id="fmt-color" value="#e53935"/></label>
+                <button type="button" class="fmt-btn" data-cmd="unsetColor" title="清除文字颜色">清色</button>
+                <label class="fmt-color-label" title="背景高亮">高亮<input type="color" id="fmt-highlight"
+                                                                           value="#fff176"/></label>
+                <button type="button" class="fmt-btn" data-cmd="unsetHighlight" title="清除高亮">清亮</button>
+            </div>
+            <div class="format-group" title="段落边框">
+                <select id="fmt-border" title="段落边框样式">
+                    <option value="">无边框</option>
+                    <option value="solid">实线边框</option>
+                    <option value="dashed">虚线边框</option>
+                    <option value="left">左侧色条</option>
+                </select>
+                <label class="fmt-color-label" title="边框颜色">边框<input type="color" id="fmt-border-color"
+                                                                           value="#409eff"/></label>
+            </div>
+        </div>
+        <div class="editor-container">
+            <div id="editor-mount"></div>
+        </div>
+    </div>
+
+    <div class="resizer" id="resizer-right" title="拖动调整 AI 辅助宽度"></div>
+
+    <!-- 右栏：AI 辅助（可拖拽调宽、可隐藏） -->
+    <div class="panel panel-right" id="panel-right">
+        <div class="panel-header">
+            <span>AI 辅助</span>
+            <button type="button" class="panel-hide-btn" id="hide-right-btn" title="隐藏 AI 辅助">»</button>
+        </div>
+        <div class="panel-body">
+            <div class="ai-scope" id="ai-scope">请先打开一个文档</div>
+            <div class="ai-model-row">
+                <label for="ai-model-select">本地模型</label>
+                <select id="ai-model-select" title="选择本地 Ollama 模型"></select>
+                <span id="ai-source" class="ai-source"></span>
+            </div>
+            <div class="ai-actions">
+                <button class="ai-action-btn" data-action="summarize">总结</button>
+                <button class="ai-action-btn" data-action="outline">生成大纲</button>
+                <button class="ai-action-btn" data-action="continue">续写</button>
+                <button class="ai-action-btn" data-action="rewrite">改写</button>
+                <button class="ai-action-btn" data-action="polish">润色</button>
+                <button class="ai-action-btn" data-action="beautify">美化排版</button>
+            </div>
+            <div class="ai-output empty" id="ai-output">点击上方按钮，AI 将在此处流式输出结果。</div>
+            <div id="ai-accept-bar">
+                <button class="ai-action-btn" id="ai-accept-btn">接受并替换选区</button>
+                <button class="ai-action-btn" id="ai-reject-btn">忽略</button>
+            </div>
+            <!-- 新增：会话输入区 -->
+            <div class="ai-chat-input-area">
+                <div id="ai-chat-context" class="ai-chat-context hidden"></div>
+                <div class="ai-chat-input-row">
+                    <div id="ai-mention-menu" class="ai-mention-menu hidden"></div>
+                    <textarea id="ai-chat-input" rows="2" placeholder="输入问题，@ai 引用文档内容，Ctrl+Enter 发送…"></textarea>
+                    <div class="ai-chat-actions">
+                        <button id="ai-chat-send" class="ai-action-btn" title="发送（Ctrl+Enter）">发送</button>
+                        <button id="ai-chat-clear" class="ai-action-btn" title="清空当前文档的会话历史">清空</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="conflict-overlay" class="hidden">
+    <div class="conflict-card">
+        <h2>合并冲突</h2>
+        <p class="subtitle">
+            你是后保存者：其他用户已提交更新的版本，且以下修改存在冲突。请逐条选择要保留的内容或手动编辑合并结果，确认后才会写盘。</p>
+        <div id="conflict-list"></div>
+        <div class="conflict-actions">
+            <button id="conflict-cancel" type="button">取消</button>
+            <button id="conflict-save" type="button">应用并保存</button>
+        </div>
+    </div>
+</div>
+
+<div id="move-overlay" class="hidden">
+    <div class="move-card">
+        <h2>移动节点</h2>
+        <p class="subtitle" id="move-hint"></p>
+        <label for="move-target">目标目录</label>
+        <select id="move-target"></select>
+        <div class="conflict-actions">
+            <button id="move-cancel" type="button">取消</button>
+            <button id="move-confirm" type="button">移动</button>
+        </div>
+    </div>
+</div>
+
+<div id="login-overlay">
+    <div class="login-card">
+        <h2>登录协作平台</h2>
+        <p class="subtitle">输入用户名或以预设身份登录，不同用户将以不同颜色标示修改点。</p>
+        <label for="login-name">用户名</label>
+        <input type="text" id="login-name" placeholder="请输入用户名" maxlength="20" autocomplete="off"/>
+        <div class="preset-users" id="preset-users"></div>
+        <button id="login-submit">登录</button>
+        <div class="login-tip">提示：在不同浏览器窗口或标签页以不同用户名登录，即可体验多人实时协同与彩色修改点。</div>
+    </div>
+</div>
+
+<script type="importmap">
+    {
+      "imports": {
+        "yjs": "https://esm.sh/yjs@13.6.14",
+        "lib0/": "https://esm.sh/lib0@0.2.94/",
+        "y-protocols/sync": "https://esm.sh/y-protocols@1.0.6/sync.js?external=yjs,lib0",
+        "y-protocols/awareness": "https://esm.sh/y-protocols@1.0.6/awareness.js?external=yjs,lib0",
+        "y-protocols/auth": "https://esm.sh/y-protocols@1.0.6/auth.js?external=yjs,lib0",
+        "y-websocket": "https://esm.sh/y-websocket@1.5.4?external=yjs,y-protocols,lib0",
+        "y-prosemirror": "https://esm.sh/y-prosemirror@1.3.7?external=yjs,y-protocols,lib0,prosemirror-model,prosemirror-state,prosemirror-view,prosemirror-transform",
+
+        "prosemirror-model": "https://esm.sh/prosemirror-model@1.26.0",
+        "prosemirror-transform": "https://esm.sh/prosemirror-transform@1.14.0?external=prosemirror-model",
+        "prosemirror-state": "https://esm.sh/prosemirror-state@1.4.4?external=prosemirror-model,prosemirror-transform",
+        "prosemirror-view": "https://esm.sh/prosemirror-view@1.46.0?external=prosemirror-model,prosemirror-state,prosemirror-transform",
+        "prosemirror-schema-list": "https://esm.sh/prosemirror-schema-list@1.6.1?external=prosemirror-model,prosemirror-transform",
+        "prosemirror-keymap": "https://esm.sh/prosemirror-keymap@1.2.3?external=prosemirror-state,prosemirror-transform",
+        "prosemirror-commands": "https://esm.sh/prosemirror-commands@1.7.3?external=prosemirror-model,prosemirror-state,prosemirror-transform",
+        "prosemirror-history": "https://esm.sh/prosemirror-history@1.5.3?external=prosemirror-state,prosemirror-transform",
+        "prosemirror-dropcursor": "https://esm.sh/prosemirror-dropcursor@1.8.4?external=prosemirror-model,prosemirror-state,prosemirror-view",
+        "prosemirror-gapcursor": "https://esm.sh/prosemirror-gapcursor@1.4.1?external=prosemirror-model,prosemirror-state,prosemirror-view",
+
+        "@tiptap/pm/model": "https://esm.sh/prosemirror-model@1.26.0",
+        "@tiptap/pm/transform": "https://esm.sh/prosemirror-transform@1.14.0?external=prosemirror-model",
+        "@tiptap/pm/state": "https://esm.sh/prosemirror-state@1.4.4?external=prosemirror-model,prosemirror-transform",
+        "@tiptap/pm/view": "https://esm.sh/prosemirror-view@1.46.0?external=prosemirror-model,prosemirror-state,prosemirror-transform",
+        "@tiptap/pm/commands": "https://esm.sh/prosemirror-commands@1.7.3?external=prosemirror-model,prosemirror-state,prosemirror-transform",
+        "@tiptap/pm/keymap": "https://esm.sh/prosemirror-keymap@1.2.3?external=prosemirror-state,prosemirror-transform",
+        "@tiptap/pm/schema-list": "https://esm.sh/prosemirror-schema-list@1.6.1?external=prosemirror-model,prosemirror-transform",
+        "@tiptap/pm/history": "https://esm.sh/prosemirror-history@1.5.3?external=prosemirror-state,prosemirror-transform",
+        "@tiptap/pm/dropcursor": "https://esm.sh/prosemirror-dropcursor@1.8.4?external=prosemirror-model,prosemirror-state,prosemirror-view",
+        "@tiptap/pm/gapcursor": "https://esm.sh/prosemirror-gapcursor@1.4.1?external=prosemirror-model,prosemirror-state,prosemirror-view",
+        "@tiptap/pm/": "https://esm.sh/@tiptap/pm@2.27.3/",
+
+        "@tiptap/core": "https://esm.sh/@tiptap/core@2.27.3?external=@tiptap/pm,@tiptap/pm/*,yjs",
+        "@tiptap/starter-kit": "https://esm.sh/@tiptap/starter-kit@2.27.3?external=@tiptap/core,@tiptap/pm,@tiptap/pm/*,yjs",
+        "@tiptap/extension-collaboration": "https://esm.sh/@tiptap/extension-collaboration@2.27.3?external=@tiptap/core,@tiptap/pm,@tiptap/pm/*,yjs,y-protocols,y-prosemirror",
+        "@tiptap/extension-collaboration-cursor": "https://esm.sh/@tiptap/extension-collaboration-cursor@2.27.3?external=@tiptap/core,@tiptap/pm,@tiptap/pm/*,yjs,y-protocols,y-prosemirror",
+        "@tiptap/extension-text-style": "https://esm.sh/@tiptap/extension-text-style@2.27.3?external=@tiptap/core,@tiptap/pm,@tiptap/pm/*",
+        "@tiptap/extension-color": "https://esm.sh/@tiptap/extension-color@2.27.3?external=@tiptap/core,@tiptap/pm,@tiptap/pm/*,@tiptap/extension-text-style",
+        "@tiptap/extension-font-family": "https://esm.sh/@tiptap/extension-font-family@2.27.3?external=@tiptap/core,@tiptap/pm,@tiptap/pm/*,@tiptap/extension-text-style",
+        "@tiptap/extension-highlight": "https://esm.sh/@tiptap/extension-highlight@2.27.3?external=@tiptap/core,@tiptap/pm,@tiptap/pm/*",
+        "@tiptap/extension-underline": "https://esm.sh/@tiptap/extension-underline@2.27.3?external=@tiptap/core,@tiptap/pm,@tiptap/pm/*"
+      }
+    }
+</script>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>
